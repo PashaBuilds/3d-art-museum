@@ -1,0 +1,210 @@
+.root {
+  position: absolute;
+  top: 24px;
+  left: 26px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.trigger {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 9px 40px 10px 16px;
+  position: relative;
+  text-align: left;
+  border: 1px solid rgba(216, 181, 102, 0.35);
+  border-radius: 4px;
+  background: rgba(10, 10, 20, 0.55);
+  backdrop-filter: blur(8px);
+  transition: border-color 0.3s, box-shadow 0.3s;
+  min-width: 210px;
+}
+
+.trigger:hover,
+.triggerOpen {
+  border-color: var(--brass);
+  box-shadow: 0 0 22px rgba(176, 141, 62, 0.22);
+}
+
+.triggerKicker {
+  font-size: 9.5px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--brass);
+}
+
+.triggerLabel {
+  margin-top: 2px;
+  font-family: var(--font-display);
+  font-size: 18px;
+  color: var(--starlight);
+  white-space: nowrap;
+}
+
+.chevron {
+  position: absolute;
+  right: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 11px;
+  color: var(--brass);
+  transition: transform 0.3s ease;
+}
+
+.triggerOpen .chevron {
+  transform: translateY(-50%) rotate(180deg);
+}
+
+.clear {
+  font-size: 11px;
+  letter-spacing: 0.16em;
+  color: var(--starlight-dim);
+  padding: 8px 12px;
+  border: 1px solid rgba(230, 235, 255, 0.14);
+  border-radius: 3px;
+  background: rgba(10, 10, 20, 0.4);
+  transition: color 0.2s, border-color 0.2s;
+}
+
+.clear:hover {
+  color: #ff9d9d;
+  border-color: rgba(255, 157, 157, 0.5);
+}
+
+.panel {
+  position: absolute;
+  top: calc(100% + 10px);
+  left: 0;
+  width: 340px;
+  max-height: min(62dvh, 560px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid rgba(216, 181, 102, 0.3);
+  border-radius: 4px;
+  background: linear-gradient(180deg, rgba(16, 15, 26, 0.96), rgba(9, 9, 16, 0.96));
+  backdrop-filter: blur(14px);
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(0, 0, 0, 0.4);
+  overflow: hidden;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-bottom: 1px solid rgba(216, 181, 102, 0.18);
+}
+
+.tab,
+.tabActive {
+  padding: 13px 0 11px;
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  color: var(--starlight-dim);
+  border-bottom: 2px solid transparent;
+  transition: color 0.25s, border-color 0.25s;
+}
+
+.tabActive {
+  color: var(--brass-bright);
+  border-bottom-color: var(--brass);
+}
+
+.tab:hover {
+  color: var(--starlight);
+}
+
+.search {
+  margin: 12px 14px 2px;
+  padding: 10px 14px;
+  font-family: var(--font-ui);
+  font-size: 13px;
+  color: var(--starlight);
+  background: rgba(230, 235, 255, 0.06);
+  border: 1px solid rgba(230, 235, 255, 0.12);
+  border-radius: 3px;
+  outline: none;
+  transition: border-color 0.25s;
+}
+
+.search:focus {
+  border-color: var(--brass);
+}
+
+.search::placeholder {
+  color: rgba(230, 235, 255, 0.3);
+}
+
+.list {
+  overflow-y: auto;
+  padding: 10px 8px 12px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(216, 181, 102, 0.3) transparent;
+}
+
+.row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 9px 12px;
+  border-radius: 3px;
+  text-align: left;
+  transition: background 0.2s;
+}
+
+.row:hover {
+  background: rgba(216, 181, 102, 0.1);
+}
+
+.swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.rowPortrait {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(216, 181, 102, 0.5);
+  background: #16161f;
+  font-family: var(--font-display);
+  font-size: 14px;
+  color: var(--brass-bright);
+}
+
+.rowPortrait img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+}
+
+.rowName {
+  flex: 1;
+  font-family: var(--font-display);
+  font-size: 16.5px;
+  color: var(--starlight);
+}
+
+.rowMeta {
+  font-size: 10.5px;
+  letter-spacing: 0.12em;
+  color: var(--starlight-dim);
+}
+
+.empty {
+  padding: 18px 16px;
+  font-size: 12.5px;
+  font-style: italic;
+  color: var(--starlight-dim);
+  text-align: center;
+}
