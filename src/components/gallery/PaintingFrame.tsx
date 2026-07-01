@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import type { Painting } from "@/lib/types";
+import { wikiThumb } from "@/lib/wikiImage";
 import { paintingSize, ROOM_H, type Slot } from "./layout";
 
 /** Thumb first, then the 2048px render swaps in. */
@@ -45,6 +46,9 @@ type Props = {
   painting: Painting;
   slot: Slot;
   highlighted: boolean;
+  /** Shadow maps eat texture units in every shader (hard cap ~16), so only
+   *  a subset of spotlights may cast shadows. */
+  castShadow: boolean;
   registerHitMesh: (id: string, mesh: THREE.Mesh | null) => void;
 };
 
@@ -55,10 +59,14 @@ export function PaintingFrame({
   painting,
   slot,
   highlighted,
+  castShadow,
   registerHitMesh,
 }: Props) {
   const { w, h } = paintingSize(painting.aspectRatio);
-  const texture = useProgressiveTexture(painting.thumbUrl, painting.imageUrl);
+  const texture = useProgressiveTexture(
+    wikiThumb(painting.thumbUrl, 330),
+    painting.imageUrl,
+  );
   const hitRef = useRef<THREE.Mesh | null>(null);
   const spotRef = useRef<THREE.SpotLight | null>(null);
 
@@ -91,18 +99,20 @@ export function PaintingFrame({
 
   return (
     <group position={slot.pos} rotation-y={slot.rotY}>
-      {/* canvas */}
+      {/* canvas — material keyed by texture so the shader recompiles with
+          USE_MAP when the image arrives (map on a reused material stays black) */}
       <mesh position-z={0.028} castShadow>
         <planeGeometry args={[w, h]} />
         {texture ? (
           <meshStandardMaterial
+            key={texture.uuid}
             map={texture}
             roughness={0.62}
             metalness={0}
             envMapIntensity={0.32}
           />
         ) : (
-          <meshStandardMaterial color="#141210" roughness={0.9} />
+          <meshStandardMaterial key="placeholder" color="#141210" roughness={0.9} />
         )}
       </mesh>
 
@@ -195,7 +205,7 @@ export function PaintingFrame({
         distance={14}
         intensity={highlighted ? 34 : 26}
         color="#ffe8c4"
-        castShadow
+        castShadow={castShadow}
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
         shadow-bias={-0.00035}

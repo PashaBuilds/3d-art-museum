@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import gsap from "gsap";
 import type { Artist, Period } from "@/lib/types";
+import { wikiThumb } from "@/lib/wikiImage";
 import styles from "./artistCard.module.css";
 
 type Props = {
@@ -123,7 +124,16 @@ export function ArtistCard({ artist, period, onClose }: Props) {
         {artist.portraitUrl && (
           <div className={styles.portrait}>
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={artist.portraitUrl} alt={artist.name} draggable={false} />
+            <img
+              src={wikiThumb(artist.portraitUrl, 720)}
+              alt={artist.name}
+              draggable={false}
+              onError={(e) => {
+                if (e.currentTarget.src !== artist.portraitUrl!) {
+                  e.currentTarget.src = artist.portraitUrl!;
+                }
+              }}
+            />
           </div>
         )}
 

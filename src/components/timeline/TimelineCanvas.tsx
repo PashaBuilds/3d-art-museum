@@ -14,17 +14,10 @@ import { Starfield } from "./Starfield";
 import styles from "./timeline.module.css";
 
 const LANE_SPACING = 470;
-export const WORLD_HEIGHT = LANE_SPACING * 3 + PERIOD_BAND_HEIGHT;
 
 export function TimelineCanvas({ data }: { data: MuseumData }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
-
-  const { viewScale, flyTo, fitAll, nav } = useCanvasNav(
-    containerRef,
-    contentRef,
-    { worldHeight: WORLD_HEIGHT },
-  );
 
   const [selected, setSelected] = useState<Artist | null>(null);
   const [filter, setFilter] = useState<TimelineFilter>({ mode: "all" });
@@ -66,6 +59,19 @@ export function TimelineCanvas({ data }: { data: MuseumData }) {
     });
   }, [data.periods, data.artists]);
 
+  const worldBounds = useMemo(() => {
+    const ys = layout.map((l) => l.laneY);
+    const minY = Math.min(...ys, 0) - PERIOD_BAND_HEIGHT / 2 - 80;
+    const maxY = Math.max(...ys, 0) + PERIOD_BAND_HEIGHT / 2 + 80;
+    return { height: maxY - minY, centerY: (minY + maxY) / 2 };
+  }, [layout]);
+
+  const { viewScale, flyTo, fitAll, nav } = useCanvasNav(
+    containerRef,
+    contentRef,
+    { worldHeight: worldBounds.height, worldCenterY: worldBounds.centerY },
+  );
+
   // Entrance: constellations drift in once.
   useEffect(() => {
     if (!contentRef.current) return;
@@ -77,7 +83,7 @@ export function TimelineCanvas({ data }: { data: MuseumData }) {
         duration: 1.1,
         stagger: 0.05,
         ease: "power2.out",
-        clearProps: "all",
+        clearProps: "opacity,transform",
       });
     }, contentRef);
     return () => ctx.revert();

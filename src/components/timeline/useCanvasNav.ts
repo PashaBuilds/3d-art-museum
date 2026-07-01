@@ -6,20 +6,21 @@ import { WORLD_WIDTH } from "./timeScale";
 
 export type NavState = { scale: number; tx: number; ty: number };
 
-const MIN_SCALE = 0.28;
+const MIN_SCALE = 0.14;
 const MAX_SCALE = 9;
 /** Below this the canvas shows period constellations; above, artist nodes. */
 export const LOD_THRESHOLD = 1.6;
 
 type Options = {
   worldHeight: number;
+  worldCenterY: number;
   onUpdate?: (nav: NavState) => void;
 };
 
 export function useCanvasNav(
   containerRef: React.RefObject<HTMLDivElement | null>,
   contentRef: React.RefObject<HTMLDivElement | null>,
-  { worldHeight, onUpdate }: Options,
+  { worldHeight, worldCenterY, onUpdate }: Options,
 ) {
   const nav = useRef<NavState>({ scale: 0.4, tx: 0, ty: 0 });
   const [viewScale, setViewScale] = useState(0.4);
@@ -65,11 +66,14 @@ export function useCanvasNav(
       const container = containerRef.current;
       if (!container) return;
       const { width, height } = container.getBoundingClientRect();
-      const scale = Math.max(MIN_SCALE, (width - 160) / WORLD_WIDTH);
+      const scale = Math.max(
+        MIN_SCALE,
+        Math.min((width - 140) / WORLD_WIDTH, (height - 120) / worldHeight),
+      );
       const target = {
         scale,
         tx: (width - WORLD_WIDTH * scale) / 2,
-        ty: height / 2,
+        ty: height / 2 - worldCenterY * scale,
       };
       if (animate) flyToRaw(target, 1.1);
       else {
@@ -77,7 +81,7 @@ export function useCanvasNav(
         apply();
       }
     },
-    [apply, containerRef],
+    [apply, containerRef, worldHeight, worldCenterY],
   );
 
   const flyToRaw = useCallback(
@@ -133,28 +137,39 @@ export function useCanvasNav(
       apply();
     };
 
+    let pressed = false;
     let dragging = false;
     let lastX = 0;
     let lastY = 0;
     const onPointerDown = (e: PointerEvent) => {
       if (e.button !== 0) return;
-      dragging = true;
+      pressed = true;
+      dragging = false;
       lastX = e.clientX;
       lastY = e.clientY;
-      container.setPointerCapture(e.pointerId);
-      container.classList.add("dragging");
     };
     const onPointerMove = (e: PointerEvent) => {
-      if (!dragging) return;
+      if (!pressed) return;
+      const dx = e.clientX - lastX;
+      const dy = e.clientY - lastY;
+      if (!dragging) {
+        // Capture only once a real drag starts, so plain clicks still
+        // reach period/artist nodes.
+        if (Math.hypot(dx, dy) < 5) return;
+        dragging = true;
+        container.setPointerCapture(e.pointerId);
+        container.classList.add("dragging");
+      }
       tweenRef.current?.kill();
-      nav.current.tx += e.clientX - lastX;
-      nav.current.ty += e.clientY - lastY;
+      nav.current.tx += dx;
+      nav.current.ty += dy;
       lastX = e.clientX;
       lastY = e.clientY;
       clamp();
       apply();
     };
     const onPointerUp = (e: PointerEvent) => {
+      pressed = false;
       dragging = false;
       container.classList.remove("dragging");
       if (container.hasPointerCapture(e.pointerId)) {

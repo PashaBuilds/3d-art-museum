@@ -1,6 +1,7 @@
 "use client";
 
 import {
+  Suspense,
   useCallback,
   useEffect,
   useMemo,
@@ -142,6 +143,17 @@ export function GalleryScene({ data }: { data: ArtistWithPaintings }) {
   const [arrived, setArrived] = useState(false);
   const coverRef = useRef<HTMLDivElement | null>(null);
 
+  // Dev-only: /museum/x?inspect=0 opens the inspect overlay directly
+  // (pointer lock can't be driven by automation).
+  useEffect(() => {
+    if (process.env.NODE_ENV === "production") return;
+    const idx = new URLSearchParams(window.location.search).get("inspect");
+    if (idx !== null && paintings[Number(idx)]) {
+      setInspected(paintings[Number(idx)]);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   useEffect(() => {
     // Arrival: the gallery resolves out of darkness.
     const tween = gsap.to(coverRef.current, {
@@ -197,6 +209,7 @@ export function GalleryScene({ data }: { data: ArtistWithPaintings }) {
         }}
       >
         <color attach="background" args={["#060605"]} />
+        <Suspense fallback={null}>
 
         <ambientLight intensity={0.14} color="#fff2df" />
         <pointLight
@@ -253,6 +266,7 @@ export function GalleryScene({ data }: { data: ArtistWithPaintings }) {
               painting={p}
               slot={slot}
               highlighted={targetId === p.id && !inspected}
+              castShadow={i < 8}
               registerHitMesh={registerHitMesh}
             />
           );
@@ -271,6 +285,7 @@ export function GalleryScene({ data }: { data: ArtistWithPaintings }) {
         />
         <CameraRig inspected={inspected} layout={layout} paintings={paintings} />
         <StaticShadows />
+        </Suspense>
       </Canvas>
 
       {/* chrome */}

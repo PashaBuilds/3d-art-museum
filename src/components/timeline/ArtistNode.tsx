@@ -1,6 +1,7 @@
 "use client";
 
 import type { Artist } from "@/lib/types";
+import { wikiThumb } from "@/lib/wikiImage";
 import styles from "./timeline.module.css";
 
 type Props = {
@@ -39,10 +40,15 @@ export function ArtistNode({ artist, x0, x1, y, index, dimmed, onSelect }: Props
           {artist.portraitUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={artist.portraitUrl}
+              src={wikiThumb(artist.portraitUrl, 256)}
               alt={artist.name}
               loading="lazy"
               draggable={false}
+              onError={(e) => {
+                if (e.currentTarget.src !== artist.portraitUrl!) {
+                  e.currentTarget.src = artist.portraitUrl!;
+                }
+              }}
             />
           ) : (
             <span className={styles.artistInitial}>{artist.name[0]}</span>

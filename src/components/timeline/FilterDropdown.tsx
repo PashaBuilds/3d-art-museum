@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import gsap from "gsap";
 import type { Artist, Period } from "@/lib/types";
+import { wikiThumb } from "@/lib/wikiImage";
 import styles from "./filter.module.css";
 
 export type TimelineFilter =
@@ -158,7 +159,11 @@ export function FilterDropdown({ periods, artists, filter, onFilter }: Props) {
                     <span className={styles.rowPortrait}>
                       {a.portraitUrl ? (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={a.portraitUrl} alt="" loading="lazy" />
+                        <img
+                          src={wikiThumb(a.portraitUrl, 96)}
+                          alt=""
+                          loading="lazy"
+                        />
                       ) : (
                         a.name[0]
                       )}
