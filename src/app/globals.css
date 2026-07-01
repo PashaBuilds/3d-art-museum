@@ -1,0 +1,61 @@
+:root {
+  /* The void — timeline cosmos */
+  --void: #07070d;
+  --void-deep: #04040a;
+  --nebula-dim: rgba(120, 130, 200, 0.06);
+
+  /* Museum placard */
+  --parchment: #f3ecdd;
+  --parchment-shadow: #e2d8c2;
+  --ink: #1d1a14;
+  --ink-soft: #4a443a;
+
+  /* Metals */
+  --brass: #b08d3e;
+  --brass-bright: #d8b566;
+  --brass-dark: #7a5f26;
+
+  /* Type */
+  --font-display: var(--font-display);
+  --font-ui: var(--font-ui);
+
+  --starlight: rgba(230, 235, 255, 0.92);
+  --starlight-dim: rgba(230, 235, 255, 0.45);
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--void);
+  color: var(--starlight);
+  font-family: var(--font-ui), system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  overflow: hidden;
+}
+
+a {
+  color: inherit;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--brass);
+  color: var(--void);
+}
