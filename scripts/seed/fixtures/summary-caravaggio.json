@@ -1,0 +1,26 @@
+{
+  "type": "standard",
+  "title": "Caravaggio",
+  "displaytitle": "<span class=\"mw-page-title-main\">Caravaggio</span>",
+  "thumbnail": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2a/Bild-Ottavio_Leoni%2C_Caravaggio.jpg/320px-Bild-Ottavio_Leoni%2C_Caravaggio.jpg",
+    "width": 320,
+    "height": 397
+  },
+  "originalimage": {
+    "source": "https://upload.wikimedia.org/wikipedia/commons/2/2a/Bild-Ottavio_Leoni%2C_Caravaggio.jpg",
+    "width": 653,
+    "height": 810
+  },
+  "lang": "en",
+  "description": "Italian painter (1571–1610)",
+  "content_urls": {
+    "desktop": {
+      "page": "https://en.wikipedia.org/wiki/Caravaggio"
+    },
+    "mobile": {
+      "page": "https://en.m.wikipedia.org/wiki/Caravaggio"
+    }
+  },
+  "extract": "Michelangelo Merisi da Caravaggio, known mononymously as Caravaggio, was an Italian painter active in Rome for most of his artistic life. During the final four years of his life, he moved between Naples, Malta, and Sicily until his death. His paintings have been characterized by art critics as combining a realistic observation of the human state, both physical and emotional, with a dramatic use of lighting, which had a formative influence on Baroque painting."
+}

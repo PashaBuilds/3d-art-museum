@@ -1,0 +1,36 @@
+{
+  "head": { "vars": ["item", "itemLabel", "image", "inception", "sitelinks", "article"] },
+  "results": {
+    "bindings": [
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q219831" },
+        "itemLabel": { "type": "literal", "value": "The Night Watch" },
+        "image": { "type": "uri", "value": "http://commons.wikimedia.org/wiki/Special:FilePath/The%20Night%20Watch%20-%20HD.jpg" },
+        "inception": { "type": "literal", "value": "1642-01-01T00:00:00Z" },
+        "sitelinks": { "type": "literal", "value": "58" },
+        "article": { "type": "uri", "value": "https://en.wikipedia.org/wiki/The_Night_Watch" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q219831" },
+        "itemLabel": { "type": "literal", "value": "The Night Watch" },
+        "image": { "type": "uri", "value": "http://commons.wikimedia.org/wiki/Special:FilePath/The%20Night%20Watch%20-%20HD.jpg" },
+        "inception": { "type": "literal", "value": "1642-01-01T00:00:00Z" },
+        "sitelinks": { "type": "literal", "value": "58" },
+        "article": { "type": "uri", "value": "https://en.wikipedia.org/wiki/The_Night_Watch" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q2098838" },
+        "itemLabel": { "type": "literal", "value": "The Jewish Bride" },
+        "image": { "type": "uri", "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Rembrandt%20Harmensz.%20van%20Rijn%20-%20Portret%20van%20een%20paar%20als%20oudtestamentische%20figuren%2C%20genaamd%20%27Het%20Joodse%20bruidje%27%20-%20Google%20Art%20Project.jpg" },
+        "inception": { "type": "literal", "value": "1665-01-01T00:00:00Z" },
+        "sitelinks": { "type": "literal", "value": "24" }
+      },
+      {
+        "item": { "type": "uri", "value": "http://www.wikidata.org/entity/Q40000000" },
+        "itemLabel": { "type": "literal", "value": "Q40000000" },
+        "image": { "type": "uri", "value": "http://commons.wikimedia.org/wiki/Special:FilePath/Some%20minor%20sketch.jpg" },
+        "sitelinks": { "type": "literal", "value": "2" }
+      }
+    ]
+  }
+}
