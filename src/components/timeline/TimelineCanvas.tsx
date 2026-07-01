@@ -35,7 +35,9 @@ export function TimelineCanvas({ data }: { data: MuseumData }) {
       start: yearToX(p.startYear),
       end: yearToX(p.endYear),
     }));
-    const lanes = assignLanes(spans, 60);
+    // Wide gap: even temporally-adjacent periods drop to another lane so
+    // their names never collide at full zoom-out.
+    const lanes = assignLanes(spans, 520);
     return data.periods.map((p) => {
       const lane = lanes.get(p.slug) ?? 0;
       const x0 = yearToX(p.startYear);

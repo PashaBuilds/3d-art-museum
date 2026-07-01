@@ -4,7 +4,7 @@
  */
 
 const BREAKPOINTS: { year: number; pxPerYear: number }[] = [
-  { year: 500, pxPerYear: 0.35 },
+  { year: 500, pxPerYear: 0.5 },
   { year: 1300, pxPerYear: 2.2 },
   { year: 1600, pxPerYear: 3.5 },
   { year: 1850, pxPerYear: 6 },

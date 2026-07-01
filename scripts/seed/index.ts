@@ -1,7 +1,7 @@
 import { config as loadEnv } from "dotenv";
 loadEnv({ path: ".env.local" });
 
-import { writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
   MAX_PAINTINGS,
@@ -74,7 +74,7 @@ async function buildArtist(
     await queryWorks(qid, Boolean(period.broadWorks)),
   ).filter((c) => c.hasRealLabel && !usedPaintingQids.has(c.qid));
 
-  const shortlist = works.slice(0, MAX_PAINTINGS + 8);
+  const shortlist = works.slice(0, 40);
   const imageInfo = await getImageInfo(shortlist.map((c) => c.commonsFile));
   const usable = shortlist.filter((c) => imageInfo.has(c.commonsFile));
   if (usable.length < MIN_PAINTINGS) {
@@ -149,6 +149,10 @@ async function buildArtist(
 async function buildPeriod(
   cfg: PeriodConfig,
   usedArtists: Set<string>,
+  keep: { artists: Artist[]; paintings: Painting[] } = {
+    artists: [],
+    paintings: [],
+  },
 ): Promise<{ period: Period; artists: Artist[]; paintings: Painting[] }> {
   console.log(`\n■ ${cfg.name}`);
   const summary = await getSummary(cfg.article);
@@ -165,8 +169,12 @@ async function buildPeriod(
     sort: PERIODS.indexOf(cfg),
   };
 
-  const artists: Artist[] = [];
-  const paintings: Painting[] = [];
+  const artists: Artist[] = [...keep.artists];
+  const paintings: Painting[] = [...keep.paintings];
+  for (const a of keep.artists) {
+    usedArtists.add(a.name);
+    console.log(`  ▸ keeping ${a.name}`);
+  }
   for (const title of cfg.artists) {
     if (artists.length >= cfg.targetArtists) break;
     if (usedArtists.has(title)) continue;
@@ -229,14 +237,49 @@ async function main() {
     process.exit(1);
   }
 
-  const usedArtists = new Set<string>();
+  const outPath = join(process.cwd(), "src", "data", "museum-data.json");
+  const previous: MuseumData =
+    existsSync(outPath) && ONLY
+      ? (JSON.parse(readFileSync(outPath, "utf8")) as MuseumData)
+      : { periods: [], artists: [], paintings: [] };
+
+  const selectedSlugs = new Set(selected.map((p) => p.slug));
+  const usedArtists = new Set<string>(previous.artists.map((a) => a.name));
+  for (const p of previous.paintings) {
+    usedPaintingQids.add(p.id.split("--").pop()!.toUpperCase());
+  }
+
   const data: MuseumData = { periods: [], artists: [], paintings: [] };
   for (const cfg of selected) {
-    const built = await buildPeriod(cfg, usedArtists);
+    const keptArtists = previous.artists.filter(
+      (a) => a.periodSlug === cfg.slug,
+    );
+    const keptSlugs = new Set(keptArtists.map((a) => a.slug));
+    const built = await buildPeriod(cfg, usedArtists, {
+      artists: keptArtists,
+      paintings: previous.paintings.filter((pt) =>
+        keptSlugs.has(pt.artistSlug),
+      ),
+    });
     data.periods.push(built.period);
     data.artists.push(...built.artists);
     data.paintings.push(...built.paintings);
   }
+
+  // Merge untouched periods back in, then sort.
+  const untouched = previous.periods.filter((p) => !selectedSlugs.has(p.slug));
+  const untouchedArtists = previous.artists.filter(
+    (a) => !selectedSlugs.has(a.periodSlug),
+  );
+  const untouchedArtistSlugs = new Set(untouchedArtists.map((a) => a.slug));
+  data.periods.push(...untouched);
+  data.artists.push(...untouchedArtists);
+  data.paintings.push(
+    ...previous.paintings.filter((pt) =>
+      untouchedArtistSlugs.has(pt.artistSlug),
+    ),
+  );
+  data.periods.sort((a, b) => a.sort - b.sort);
 
   // Coverage report
   console.log("\n=== COVERAGE ===");
@@ -264,17 +307,12 @@ async function main() {
     }
   }
 
-  if (!ONLY) {
-    const outPath = join(process.cwd(), "src", "data", "museum-data.json");
-    writeFileSync(outPath, JSON.stringify(data, null, 1));
-    console.log(
-      `\n✓ Snapshot written: ${data.periods.length} periods, ${data.artists.length} artists, ${data.paintings.length} paintings`,
-    );
-  } else {
-    console.log("\n(partial run via --only: snapshot NOT written)");
-  }
+  writeFileSync(outPath, JSON.stringify(data, null, 1));
+  console.log(
+    `\n✓ Snapshot written: ${data.periods.length} periods, ${data.artists.length} artists, ${data.paintings.length} paintings`,
+  );
 
-  if (process.env.DATABASE_URL && !DRY_RUN && !ONLY) {
+  if (process.env.DATABASE_URL && !DRY_RUN) {
     await persistToNeon(data);
   } else if (!process.env.DATABASE_URL) {
     console.log("(no DATABASE_URL in .env.local — skipped Neon write)");
